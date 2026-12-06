@@ -36,13 +36,15 @@ $ mill show sbom-demo.sbomJsonFile # Creates the SBOM file in the JSON format
 
 == Authors
 
-When the metadata of a dependency lists its authors, they are reported in the `authors` section
-of the component, falling back to the metadata of the parent project (e.g. a BOM) if the
-dependency itself doesn't provide them. If no authors are available, the section is omitted.
+When the metadata of a dependency lists its developers, they are reported in the `authors` section
+of the component (their name and e-mail), falling back to the metadata of the parent project
+(e.g. a BOM) if the dependency itself doesn't list any. If no authors are available, the section
+is omitted.
 
-Note that this relies on the metadata parsed by https://get-coursier.io/[Coursier], which at the
-moment doesn't read the `developers` from Maven POMs, so in practice authors are currently only
-available for dependencies whose metadata provides them in another way.
+https://get-coursier.io/[Coursier] doesn't read the developers from the Maven POMs it fetches,
+so the plugin reads them from the POMs of the resolved dependencies itself. Those POMs are
+already in the Coursier cache after the dependency resolution, so this doesn't download anything
+again. Dependencies from other kinds of repositories are reported without authors.
 
 == Uploading to Dependency Track
 Uploading the SBOM to https://dependencytrack.org/[Dependency Track] is supported.

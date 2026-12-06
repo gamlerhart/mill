@@ -29,6 +29,16 @@
           }
         }
       ],
+      "authors": [
+        {
+          "name": "Ceki Gulcu",
+          "email": "ceki@qos.ch"
+        },
+        {
+          "name": "Joern Huxhorn",
+          "email": "huxi@undisclosed.org"
+        }
+      ],
       "hashes": [
         {
           "alg": "SHA-256",
@@ -58,6 +68,16 @@
           }
         }
       ],
+      "authors": [
+        {
+          "name": "Ceki Gulcu",
+          "email": "ceki@qos.ch"
+        },
+        {
+          "name": "Joern Huxhorn",
+          "email": "huxi@undisclosed.org"
+        }
+      ],
       "hashes": [
         {
           "alg": "SHA-256",
@@ -79,6 +99,12 @@
             "name": "MIT License",
             "url": "http://www.opensource.org/licenses/mit-license.php"
           }
+        }
+      ],
+      "authors": [
+        {
+          "name": "Ceki Gulcu",
+          "email": "ceki@qos.ch"
         }
       ],
       "hashes": [

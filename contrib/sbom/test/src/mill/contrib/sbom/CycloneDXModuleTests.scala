@@ -36,7 +36,8 @@ object TestModule extends TestRootModule {
   }
 
   /**
-   * Example of a library whose metadata lists its developers.
+   * Example of a library which lists its developers in its POM.
+   * Coursier doesn't read them, so they are read from the POM in the Coursier cache.
    */
   object withAuthors extends JavaModule with CycloneDXJavaModule {
     override def sbomHeader(): CycloneDX.SbomHeader = fixedHeader
@@ -90,16 +91,62 @@ object CycloneDXModuleTests extends TestSuite {
         val Right(file) = eval.apply(toTest.sbomJsonFile).runtimeChecked
         val component = result.value.components.head
         assert(component.name == "commons-codec")
+        val authors = component.authors
+        assert(authors.size == 12)
+        assert(authors.contains(CycloneDX.OrganizationalContact("Henri Yandell", Some("bayard@apache.org"))))
         assert(
-          component.authors == Seq(
-            CycloneDX.OrganizationalContact("Gary Gregory"),
-            // Falls back to the id when no name is given
-            CycloneDX.OrganizationalContact("mattsicker")
+          authors.contains(
+            CycloneDX.OrganizationalContact("Gary Gregory", Some("ggregory at apache.org"))
           )
         )
+        // No e-mail is reported as absent rather than as an empty string
+        assert(authors.forall(_.email.forall(_.nonEmpty)))
 
         assert(!os.read(file.value.path).contains("null"))
+        assertSameAsReference("withAuthors.sbom.json", file.value)
       }
+    test("Read the developers of a POM") {
+      val pom = os.temp.dir() / "pom.xml"
+      os.write(
+        pom,
+        """<?xml version="1.0" encoding="UTF-8"?>
+          |<project xmlns="http://maven.apache.org/POM/4.0.0">
+          |  <name>demo</name>
+          |  <developers>
+          |    <developer>
+          |      <id>alice</id>
+          |      <name>Alice Example</name>
+          |      <email>  alice@example.com </email>
+          |      <url>https://alice.example.com</url>
+          |      <roles><role>maintainer</role></roles>
+          |    </developer>
+          |    <developer><id>bob</id></developer>
+          |  </developers>
+          |  <profiles>
+          |    <profile><developers><developer><id>not-listed</id></developer></developers></profile>
+          |  </profiles>
+          |</project>
+          |""".stripMargin
+      )
+      val Right(developers) = PomDevelopers.read(pom.toIO)
+      assert(
+        developers == Seq(
+          CycloneDX.Developer(
+            id = "alice",
+            name = "Alice Example",
+            url = "https://alice.example.com",
+            email = "alice@example.com"
+          ),
+          CycloneDX.Developer(id = "bob")
+        )
+      )
+    }
+    test("Report invalid POMs as a failure") {
+      val pom = os.temp.dir() / "pom.xml"
+      os.write(pom, "<project><developers><developer>")
+      val Left(error) = PomDevelopers.read(pom.toIO)
+      assert(error.contains(pom.toString))
+    }
     test("avoid null in license.url") - UnitTester(TestModule, null).scoped { eval =>
       val toTest = TestModule.noLicenseUrl
       val Right(result) = eval.apply(toTest.sbom).runtimeChecked

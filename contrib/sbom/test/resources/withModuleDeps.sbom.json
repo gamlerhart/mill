@@ -23,6 +23,61 @@
           }
         }
       ],
+      "authors": [
+        {
+          "name": "Scott Sanders",
+          "email": "sanders@apache.org"
+        },
+        {
+          "name": "dIon Gillard",
+          "email": "dion@apache.org"
+        },
+        {
+          "name": "Nicola Ken Barozzi",
+          "email": "nicolaken@apache.org"
+        },
+        {
+          "name": "Henri Yandell",
+          "email": "bayard@apache.org"
+        },
+        {
+          "name": "Stephen Colebourne"
+        },
+        {
+          "name": "Jeremias Maerki",
+          "email": "jeremias@apache.org"
+        },
+        {
+          "name": "Matthew Hawthorne",
+          "email": "matth@apache.org"
+        },
+        {
+          "name": "Martin Cooper",
+          "email": "martinc@apache.org"
+        },
+        {
+          "name": "Rob Oxspring",
+          "email": "roxspring@apache.org"
+        },
+        {
+          "name": "Jochen Wiedmann",
+          "email": "jochen.wiedmann@gmail.com"
+        },
+        {
+          "name": "Niall Pemberton"
+        },
+        {
+          "name": "Jukka Zitting"
+        },
+        {
+          "name": "Gary Gregory",
+          "email": "ggregory at apache.org"
+        },
+        {
+          "name": "Kristian Rosenvold",
+          "email": "krosenvold@apache.org"
+        }
+      ],
       "hashes": [
         {
           "alg": "SHA-256",
@@ -50,6 +105,16 @@
             "name": "GNU Lesser General Public License",
             "url": "http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
           }
+        }
+      ],
+      "authors": [
+        {
+          "name": "Ceki Gulcu",
+          "email": "ceki@qos.ch"
+        },
+        {
+          "name": "Joern Huxhorn",
+          "email": "huxi@undisclosed.org"
         }
       ],
       "hashes": [
@@ -81,6 +146,16 @@
           }
         }
       ],
+      "authors": [
+        {
+          "name": "Ceki Gulcu",
+          "email": "ceki@qos.ch"
+        },
+        {
+          "name": "Joern Huxhorn",
+          "email": "huxi@undisclosed.org"
+        }
+      ],
       "hashes": [
         {
           "alg": "SHA-256",
@@ -102,6 +177,12 @@
             "name": "MIT License",
             "url": "http://www.opensource.org/licenses/mit-license.php"
           }
+        }
+      ],
+      "authors": [
+        {
+          "name": "Ceki Gulcu",
+          "email": "ceki@qos.ch"
         }
       ],
       "hashes": [

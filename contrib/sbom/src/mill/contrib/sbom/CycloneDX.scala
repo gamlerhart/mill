@@ -29,7 +29,13 @@ object CycloneDX {
   case class License(name: String, url: Option[String] = None)
 
   /**
-   * The author(s) of a component, following the CycloneDX `organizationalContact` type.
+   * A developer of a dependency, as listed in the metadata of the dependency (its POM).
+   * Only the fields found in the metadata are set, the others are empty.
+   */
+  case class Developer(id: String = "", name: String = "", url: String = "", email: String = "")
+
+  /**
+   * The author of a component, following the CycloneDX `organizationalContact` type.
    * Fields left as [[None]] are omitted from the generated SBOM.
    */
   case class OrganizationalContact(
@@ -37,6 +43,15 @@ object CycloneDX {
       email: Option[String] = None,
       phone: Option[String] = None
   )
+
+  object OrganizationalContact {
+    def fromDeveloper(developer: Developer): OrganizationalContact =
+      OrganizationalContact(
+        // Some POMs only specify an id
+        name = if developer.name.nonEmpty then developer.name else developer.id,
+        email = Option(developer.email).filter(_.nonEmpty)
+      )
+  }
 
   case class Component(
       `type`: String,
@@ -56,15 +71,12 @@ object CycloneDX {
         path: Path,
         dep: Dependency,
         licenses: Seq[coursier.Info.License],
-        developers: Seq[coursier.Info.Developer]
+        developers: Seq[Developer]
     ): Component = {
       val compLicenses = licenses.map { lic =>
         LicenseHolder(License(lic.name, lic.url))
       }
-      val compAuthors = developers.map { dev =>
-        // Some POMs only specify an id
-        OrganizationalContact(name = if dev.name.nonEmpty then dev.name else dev.id)
-      }
+      val compAuthors = developers.map(OrganizationalContact.fromDeveloper)
       // Package URL (purl) per https://github.com/package-url/purl-spec
       // Format: pkg:<type>/<namespace>/<name>@<version>?<qualifiers>
       val purl =
@@ -92,7 +104,7 @@ object CycloneDX {
 
   /** ReadWriter for components, which omits the `authors` field when there are no authors */
   implicit val componentRW: ReadWriter[Component] = ReadWriter
-    .join(upickle.default.JsValueR, upickle.default.JsValueW)
+    .join[ujson.Value]
     .bimap[Component](
       component => {
         val json = upickle.default.writeJs(component)(using componentWithAuthorsRW)

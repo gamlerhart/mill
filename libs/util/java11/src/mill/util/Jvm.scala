@@ -674,7 +674,8 @@ object Jvm {
     PathRef(outputPath)
   }
 
-  private def coursierCache(
+  /** The Coursier file cache, configured as used by Mill for dependency resolution */
+  private[mill] def coursierCache(
       ctx: Option[mill.api.TaskCtx],
       coursierCacheCustomizer: Option[FileCache[Task] => FileCache[Task]],
       config: CoursierConfig

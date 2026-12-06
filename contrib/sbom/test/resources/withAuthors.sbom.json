@@ -1,0 +1,84 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.2",
+  "serialNumber": "urn:uuid:a9d6a1c7-18d4-4901-891c-cbcc8f2c5241",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2025-03-17T17:00:56.263933698Z"
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/commons-codec/commons-codec@1.17.0?type=jar",
+      "purl": "pkg:maven/commons-codec/commons-codec@1.17.0?type=jar",
+      "group": "commons-codec",
+      "name": "commons-codec",
+      "version": "1.17.0",
+      "description": "commons-codec:commons-codec",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ],
+      "authors": [
+        {
+          "name": "Henri Yandell",
+          "email": "bayard@apache.org"
+        },
+        {
+          "name": "Tim OBrien",
+          "email": "tobrien@apache.org"
+        },
+        {
+          "name": "Scott Sanders",
+          "email": "sanders@totalsync.com"
+        },
+        {
+          "name": "Rodney Waldhoff",
+          "email": "rwaldhoff@apache.org"
+        },
+        {
+          "name": "Daniel Rall",
+          "email": "dlr@finemaltcoding.com"
+        },
+        {
+          "name": "Jon S. Stevens",
+          "email": "jon@collab.net"
+        },
+        {
+          "name": "Gary Gregory",
+          "email": "ggregory at apache.org"
+        },
+        {
+          "name": "David Graham",
+          "email": "dgraham@apache.org"
+        },
+        {
+          "name": "Julius Davies",
+          "email": "julius@apache.org"
+        },
+        {
+          "name": "Thomas Neidhart",
+          "email": "tn@apache.org"
+        },
+        {
+          "name": "Rob Tompkins",
+          "email": "chtompki@apache.org"
+        },
+        {
+          "name": "Matt Sicker",
+          "email": "mattsicker@apache.org"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f700de80ac270d0344fdea7468201d8b9c805e5c648331c3619f2ee067ccfc59"
+        }
+      ]
+    }
+  ]
+}

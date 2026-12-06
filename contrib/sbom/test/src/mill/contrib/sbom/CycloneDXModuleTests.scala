@@ -35,6 +35,14 @@ object TestModule extends TestRootModule {
     override def mvnDeps = Seq(mvn"org.tukaani:xz:1.9")
   }
 
+  /**
+   * Example of a library whose metadata lists its developers.
+   */
+  object withAuthors extends JavaModule with CycloneDXJavaModule {
+    override def sbomHeader(): CycloneDX.SbomHeader = fixedHeader
+    override def mvnDeps = Seq(mvn"commons-codec:commons-codec:1.17.0")
+  }
+
   lazy val millDiscover = Discover[this.type]
 }
 object CycloneDXModuleTests extends TestSuite {
@@ -75,6 +83,23 @@ object CycloneDXModuleTests extends TestSuite {
 
       assertSameAsReference("withModuleDeps.sbom.json", file.value)
     }
+    test("Report the authors of a component when available in the metadata") -
+      UnitTester(TestModule, null).scoped { eval =>
+        val toTest = TestModule.withAuthors
+        val Right(result) = eval.apply(toTest.sbom).runtimeChecked
+        val Right(file) = eval.apply(toTest.sbomJsonFile).runtimeChecked
+        val component = result.value.components.head
+        assert(component.name == "commons-codec")
+        assert(
+          component.authors == Seq(
+            CycloneDX.OrganizationalContact("Gary Gregory"),
+            // Falls back to the id when no name is given
+            CycloneDX.OrganizationalContact("mattsicker")
+          )
+        )
+
+        assert(!os.read(file.value.path).contains("null"))
+      }
     test("avoid null in license.url") - UnitTester(TestModule, null).scoped { eval =>
       val toTest = TestModule.noLicenseUrl
       val Right(result) = eval.apply(toTest.sbom).runtimeChecked

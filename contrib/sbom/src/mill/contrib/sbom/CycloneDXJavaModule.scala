@@ -33,8 +33,9 @@ trait CycloneDXJavaModule extends JavaModule with CycloneDXModule {
       // Artifacts.Result.files does eliminate duplicates path: Do the same
       .distinctBy(_._2)
       .map { case (dep, path) =>
-        val license = findLicenses(resolved.resolution, dep.module, dep.versionConstraint)
-        Component.fromDeps(os.Path(path), dep, license)
+        val licenses = findLicenses(resolved.resolution, dep.module, dep.versionConstraint)
+        val developers = findDevelopers(resolved.resolution, dep.module, dep.versionConstraint)
+        Component.fromDeps(os.Path(path), dep, licenses, developers)
       }
     distinctDeps
   }
@@ -58,18 +59,36 @@ trait CycloneDXJavaModule extends JavaModule with CycloneDXModule {
       resolution: Resolution,
       module: coursier.core.Module,
       version: VersionConstraint
-  ): Seq[coursier.Info.License] = {
+  ): Seq[coursier.Info.License] =
+    fromProjectOrParent(resolution, module, version)(_.info.licenseInfo)
+
+  /** The developers listed in the metadata of the project, when available */
+  private def findDevelopers(
+      resolution: Resolution,
+      module: coursier.core.Module,
+      version: VersionConstraint
+  ): Seq[coursier.Info.Developer] =
+    fromProjectOrParent(resolution, module, version)(_.info.developers)
+
+  /**
+   * Find meta-data of the project, When nothing found, recursively try the parent
+   * project to try find the meta-data there.
+   */
+  private def fromProjectOrParent[A](
+      resolution: Resolution,
+      module: coursier.core.Module,
+      version: VersionConstraint
+  )(values: coursier.core.Project => Seq[A]): Seq[A] = {
     val projects = resolution.projectCache0
-    val project = projects.get(module -> version)
-    project match
+    projects.get(module -> version) match
       case None => Seq.empty
       case Some((_, proj)) =>
-        val licences = proj.info.licenseInfo
-        if (licences.nonEmpty) {
-          licences
+        val found = values(proj)
+        if (found.nonEmpty) {
+          found
         } else {
           proj.parent0
-            .map((pm, v) => findLicenses(resolution, pm, v))
+            .map((pm, v) => fromProjectOrParent(resolution, pm, v)(values))
             .getOrElse(Seq.empty)
         }
   }
